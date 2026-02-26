@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Payment Management</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f9;
+            color: #1f2937;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            color: #111827;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #374151;
+        }
+        .action-btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .action-btn:hover {
+            background-color: #0d9488;
+        }
+        .status-pending {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        .amount {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Management</h1>
+
+        {% if transactions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>User Details</th>
+                    <th>Service Provider</th>
+                    <th>Service</th>
+                    <th>Total Amount</th>
+                    <th>Provider Amount</th>
+                    <th>Admin Commission</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t['booking_id'] }}</td>
+                    <td>
+                        <strong>{{ t['user_name'] }}</strong><br>
+                        <span style="color:#6b7280;">{{ t['user_phone'] }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ t['provider_name'] }}</strong><br>
+                        <span style="color:#6b7280;">{{ t['provider_phone'] }}</span>
+                    </td>
+                    <td>{{ t['service_type'] }}</td>
+                    <td class="amount">₹{{ "%.2f"|format(t['amount']) }}</td>
+                    <td class="amount">₹{{ "%.2f"|format(t['provider_amount']) }}</td>
+                    <td class="amount">₹{{ "%.2f"|format(t['admin_amount']) }}</td>
+                    <td><span class="status-pending">Pending</span></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_pay_provider', transaction_id=t['id']) }}">
+                            <button type="submit" class="action-btn">Pay Provider</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No pending payments found.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

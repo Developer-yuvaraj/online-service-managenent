@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Payment - ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-gradient-to-r from-blue-600 to-purple-600 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="{{ url_for('my_bookings') }}" class="text-white flex items-center gap-2 font-semibold">
+                    <span>←</span> Back to Bookings
+                </a>
+                <h1 class="text-xl font-bold text-white">💳 Make Payment</h1>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Booking Summary -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">📋 Booking Summary</h2>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-gray-500">Provider</p>
+                    <p class="font-semibold">{{ booking.provider_name }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500">Service</p>
+                    <p class="font-semibold">{{ booking.service_type }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500">Date</p>
+                    <p class="font-semibold">{{ booking.booking_date }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500">Time</p>
+                    <p class="font-semibold">{{ booking.booking_time }}</p>
+                </div>
+                <div class="col-span-2">
+                    <p class="text-gray-500">Location</p>
+                    <p class="font-semibold">{{ booking.location }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Amount Display -->
+        <div class="bg-gradient-to-r from-green-500 to-teal-500 rounded-2xl shadow-xl p-8 text-white mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-green-100">Total Amount to Pay</p>
+                    <p class="text-5xl font-bold">₹<span id="displayAmount">{{ booking.hourly_rate or 500 }}</span></p>
+                    <p class="text-green-200 text-sm mt-2">Includes all taxes</p>
+                </div>
+                <div class="text-8xl">💰</div>
+            </div>
+        </div>
+        
+        <!-- Payment Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">💳 Select Payment Method</h2>
+            
+            <form method="POST">
+                <!-- Amount Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2 font-semibold">Enter Amount (₹)</label>
+                    <input type="number" name="amount" id="amountInput" value="{{ booking.hourly_rate or 500 }}" 
+                           min="1" required class="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-green-500 text-2xl font-bold">
+                    <p class="text-sm text-gray-500 mt-2">
+                        ₹<span id="adminCut">{{ (booking.hourly_rate or 500) * 0.1 }}</span> goes to Admin (10% commission)<br>
+                        ₹<span id="providerGet">{{ (booking.hourly_rate or 500) * 0.9 }}</span> goes to Provider
+                    </p>
+                </div>
+                
+                <!-- Payment Methods -->
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="cash" class="peer sr-only" required>
+                        <div class="p-4 border-2 border-gray-300 rounded-xl text-center peer-checked:border-green-500 peer-checked:bg-green-50 transition">
+                            <div class="text-4xl">💵</div>
+                            <p class="font-bold mt-2">Cash</p>
+                        </div>
+                    </label>
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="upi" class="peer sr-only">
+                        <div class="p-4 border-2 border-gray-300 rounded-xl text-center peer-checked:border-green-500 peer-checked:bg-green-50 transition">
+                            <div class="text-4xl">📱</div>
+                            <p class="font-bold mt-2">UPI</p>
+                        </div>
+                    </label>
+                    
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment_method" value="card" class="peer sr-only">
+                        <div class="p-4 border-2 border-gray-300 rounded-xl text-center peer-checked:border-green-500 peer-checked:bg-green-50 transition">
+                            <div class="text-4xl">💳</div>
+                            <p class="font-bold mt-2">Card</p>
+                        </div>
+                    </label>
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-teal-600 text-white py-4 rounded-xl font-bold text-lg hover:shadow-lg transform hover:scale-105 transition">
+                    ✅ Pay ₹<span id="submitAmount">{{ booking.hourly_rate or 500 }}</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const amountInput = document.getElementById('amountInput');
+        const displayAmount = document.getElementById('displayAmount');
+        const submitAmount = document.getElementById('submitAmount');
+        const adminCut = document.getElementById('adminCut');
+        const providerGet = document.getElementById('providerGet');
+        
+        amountInput.addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            displayAmount.textContent = amount;
+            submitAmount.textContent = amount;
+            adminCut.textContent = (amount * 0.1).toFixed(2);
+            providerGet.textContent = (amount * 0.9).toFixed(2);
+        });
+    </script>
+</body>
+</html>

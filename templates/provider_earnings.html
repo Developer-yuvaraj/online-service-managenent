@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Earnings Details</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f7f9;
+            color: #1f2937;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            color: #111827;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .summary-card {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .summary-box {
+            flex: 1;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .pending {
+            background-color: #fffbe8; /* Light Yellow */
+            border: 1px solid #fcd34d;
+        }
+        .earned {
+            background-color: #e0f2f1; /* Light Teal */
+            border: 1px solid #2dd4bf;
+        }
+        .summary-box h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        .summary-box p {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #374151;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-pending {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+        .status-paid {
+            background-color: #d1fae5;
+            color: #047857;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Earnings Details</h1>
+
+        <!-- Summary Cards -->
+        <div class="summary-card">
+            <div class="summary-box pending">
+                <h3>Pending Payout (Admin Holding)</h3>
+                <p>&#36;{{ "%.2f"|format(pending) }}</p>
+            </div>
+            <div class="summary-box earned">
+                <h3>Total Earned (Paid Out)</h3>
+                <p>&#36;{{ "%.2f"|format(earned) }}</p>
+            </div>
+        </div>
+        
+        <h2>Transaction History</h2>
+
+        {% if rows %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Customer Details</th>
+                    <th>Service</th>
+                    <th>Amount Due To You</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>#{{ r['booking_id'] or '-' }}</td>
+                    <td>
+                        <strong>{{ r['user_name'] }}</strong><br>
+                        <span style="color:#6b7280;">{{ r['user_phone'] }}</span>
+                    </td>
+                    <td>{{ r['service_type'] if r['service_type'] else '-' }}</td>
+                    <td style="font-weight: bold;">&#36;{{ "%.2f"|format(r['provider_amount']) }}</td>
+                    <td>
+                        {% if r['status'] == 'completed' %}
+                            <span class="status-badge status-pending">PENDING (Admin Pay)</span>
+                        {% elif r['status'] == 'paid_to_provider' %}
+                            <span class="status-badge status-paid">PAID</span>
+                        {% else %}
+                            {{ r['status'] }}
+                        {% endif %}
+                    </td>
+                    <td>{{ r['created_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No transactions found for your account yet.</p>
+        {% endif %}
+
+    </div>
+</body>
+</html>

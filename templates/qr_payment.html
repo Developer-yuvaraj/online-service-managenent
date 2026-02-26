@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR & Pay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="max-w-md mx-auto px-4 py-8">
+        <a href="{{ url_for('my_bookings') }}" class="mb-6 inline-block text-blue-600 hover:text-blue-800">← Back</a>
+        
+        <div class="bg-white rounded-3xl shadow-2xl p-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">📱 Scan QR to Pay</h1>
+            <p class="text-gray-600 mb-8">Pay ₹{{ amount }} to provider via UPI, then upload screenshot.</p>
+            
+            <!-- Dummy QR Code -->
+            <div id="qrcode" class="mx-auto mb-8 p-4 bg-white rounded-2xl shadow-lg border-4 border-dashed border-gray-300"></div>
+            
+            <!-- Booking Info -->
+            <div class="bg-gray-50 rounded-2xl p-6 mb-8">
+                <p><strong>Provider:</strong> {{ booking.provider_name }}</p>
+                <p><strong>Date:</strong> {{ booking.booking_date }}</p>
+                <p><strong>Amount:</strong> <span class="text-2xl font-bold text-green-600">₹{{ amount }}</span></p>
+            </div>
+            
+            <!-- Payment Method -->
+            <form method="POST" enctype="multipart/form-data">
+                <select name="payment_method" class="w-full p-4 border rounded-xl mb-6 text-lg" required>
+                    <option value="upi">📱 UPI</option>
+                    <option value="card">💳 Card</option>
+                    <option value="cash">💵 Cash</option>
+                </select>
+                
+                <!-- Upload Proof -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2 font-semibold">📸 Upload Payment Screenshot</label>
+                    <input type="file" name="proof_screenshot" accept="image/*" required 
+                           class="w-full p-4 border-2 border-dashed border-gray-300 rounded-xl hover:border-green-400">
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-5 rounded-2xl font-bold text-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all">
+                    ✅ Upload Proof & Confirm
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Generate dummy QR with UPI ID + amount
+        QRCode.toCanvas(document.getElementById('qrcode'), 
+                       'upi://pay?pa=test@paytm&am={{ amount }}&tn=ServiceHub Booking {{ booking.id }}', 
+                       { width: 256, margin: 2, color: { dark: '#000', light: '#fff' } });
+    </script>
+</body>
+</html>

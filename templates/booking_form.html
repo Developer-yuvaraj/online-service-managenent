@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book {{ provider.name }} - ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <a href="{{ url_for('service_providers', service_type=provider.service_type) }}" class="text-blue-600 hover:text-blue-800 flex items-center gap-2 font-semibold">
+                    <span>←</span> Back to Providers
+                </a>
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">🔧 ServiceHub</h1>
+                <span class="text-gray-700 font-medium">👤 {{ session.user_name }}</span>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="text-center mb-8">
+    {% if provider.photo_path %}
+        <img src="{{ url_for('uploaded_file', filename=provider.photo_path) }}" alt="{{ provider.name }}" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-blue-200">
+    {% else %}
+        <div class="text-7xl mb-4">👨‍🔧</div>
+    {% endif %}
+    <h2 class="text-4xl font-bold text-gray-800 mb-2">Book {{ provider.name }}</h2>
+    <p class="text-gray-600 text-lg">Fill in the details below to schedule your service</p>
+</div>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-2xl mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-600 font-semibold mb-1">Service</p>
+                        <p class="text-gray-800 font-bold text-lg">{{ provider.service_type }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 font-semibold mb-1">Provider</p>
+                        <p class="text-gray-800 font-bold text-lg">{{ provider.name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 font-semibold mb-1">Pricing</p>
+                        <p class="text-blue-700 font-bold text-lg">₹{{ provider.hourly_rate }}/hr | ₹{{ provider.daily_rate }}/day</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 font-semibold mb-1">Contact</p>
+                        <p class="text-gray-800 font-bold text-lg">📞 {{ provider.phone }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 mb-3 font-bold text-lg">Work Description <span class="text-red-500">*</span></label>
+                    <textarea name="description" rows="4" placeholder="Describe the work you need done..." class="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 transition resize-none" required></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-3 font-bold text-lg">Service Location <span class="text-red-500">*</span></label>
+                    <input type="text" name="location" placeholder="Enter complete address..." class="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 transition" required>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div class="text-center mb-8">             <div>
+                        <label class="block text-gray-700 mb-3 font-bold text-lg">Preferred Date <span class="text-red-500">*</span></label>
+                        <input type="date" name="booking_date" min="{{ now.strftime('%Y-%m-%d') }}" class="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 transition" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-3 font-bold text-lg">Preferred Time <span class="text-red-500">*</span></label>
+                        <input type="time" name="booking_time" class="w-full px-5 py-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 transition" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-5 rounded-xl font-bold text-xl hover:shadow-2xl transform hover:scale-105 transition mt-8">
+                    ✅ Confirm Booking
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

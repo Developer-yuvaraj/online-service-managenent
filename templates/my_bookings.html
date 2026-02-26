@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Interactive Star Rating System */
+        .star-rating {
+            display: inline-flex;
+            flex-direction: row-reverse; /* Reverse order so CSS hover works left-to-right */
+            justify-content: flex-end;
+            gap: 5px;
+        }
+        
+        .star-rating input[type="radio"] {
+            display: none; /* Hide actual radio buttons */
+        }
+        
+        .star-rating label {
+            font-size: 2.5rem;
+            color: #d1d5db; /* Gray-300 (empty star) */
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        /* Highlight Logic: Yellow for checked or hovered stars */
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input[type="radio"]:checked ~ label {
+            color: #facc15; /* Yellow-400 (filled star) */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+               <a href="{{ url_for('user_dashboard') }}" class="text-blue-600 hover:text-blue-800 flex items-center gap-2 font-semibold">
+    <span>←</span> Back to Home
+</a>
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">🔧 ServiceHub</h1>
+                <span class="text-gray-700 font-medium">👤 {{ session.get('user_name', 'Guest') }}</span>
+            </div>
+        </div>
+    </nav>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 mt-4">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg {% if category == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-2">My Bookings</h2>
+            <p class="text-lg text-gray-600">Track and manage all your service bookings</p>
+        </div>
+        
+        {% if bookings|length == 0 %}
+            <div class="text-center py-20 bg-white rounded-3xl shadow-xl">
+                <div class="text-8xl mb-6">📋</div>
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">No Bookings Yet</h3>
+                <p class="text-gray-600 text-lg mb-8">You haven't made any bookings yet. Start by exploring our services!</p>
+                <a href="{{ url_for('user_dashboard') }}" class="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-lg hover:shadow-lg transition">
+    Browse Services
+</a>
+            </div>
+        {% else %}
+            <div class="space-y-6">
+                {% for booking in bookings %}
+                    <div class="bg-white rounded-2xl p-8 shadow-xl border-2 border-gray-100">
+                        <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="text-4xl">
+                                        {% if booking.service_type == 'Plumber' %}🚰
+                                        {% elif booking.service_type == 'Electrician' %}⚡
+                                        {% elif booking.service_type == 'AC Mechanic' %}❄️
+                                        {% else %}👷{% endif %}
+                                    </span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold text-gray-800">{{ booking.service_type }}</h3>
+                                        <p class="text-gray-600">Booking ID: #{{ booking.id }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-6 py-3 rounded-full text-sm font-bold 
+                                {% if booking.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elif booking.status == 'approved' %}bg-blue-100 text-blue-800
+                                {% elif booking.status == 'completed' %}bg-green-100 text-green-800
+                                {% elif booking.status == 'rejected' %}bg-red-100 text-red-800
+                                {% endif %}">
+                                {{ booking.status.upper() }}
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <p class="text-gray-600 font-semibold mb-2">Service Provider</p>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">👨‍🔧</span>
+                                    <div>
+                                        <p class="text-gray-800 font-bold">{{ booking.provider_name }}</p>
+                                        <p class="text-gray-600 text-sm">📞 {{ booking.provider_phone }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <p class="text-gray-600 font-semibold mb-2">Schedule</p>
+                                <p class="text-gray-800 font-bold">📅 {{ booking.booking_date }}</p>
+                                <p class="text-gray-800 font-bold">🕐 {{ booking.booking_time }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <p class="text-gray-600 font-semibold mb-2">Location</p>
+                            <p class="text-gray-800">📍 {{ booking.location }}</p>
+                        </div>
+                        
+                        <div class="mb-6 p-4 bg-gray-50 rounded-xl">
+                            <p class="text-gray-600 font-semibold mb-2">Work Description</p>
+                            <p class="text-gray-800">{{ booking.description }}</p>
+                        </div>
+                        
+                        {% if booking.status == 'completed' and not booking.review_rating %}
+                            <button onclick="document.getElementById('reviewModal{{ booking.id }}').classList.remove('hidden')" class="w-full md:w-auto bg-gradient-to-r from-green-600 to-teal-600 text-white px-8 py-3 rounded-xl font-bold hover:shadow-lg transition">
+                                ⭐ Leave Review
+                            </button>
+                            
+                            <!-- Review Modal -->
+                            <div id="reviewModal{{ booking.id }}" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                                <div class="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl transform transition-all">
+                                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Rate {{ booking.provider_name }}</h3>
+                                    <p class="text-gray-500 text-sm mb-6">How was your experience with the {{ booking.service_type }} service?</p>
+                                    
+                                    <form method="POST" action="{{ url_for('submit_review', booking_id=booking.id) }}">
+                                        <!-- Interactive Stars Section -->
+                                        <div class="mb-6 flex justify-center">
+                                            <div class="star-rating">
+                                                <!-- Order is 5,4,3,2,1 for CSS row-reverse to work -->
+                                                <input type="radio" name="rating" value="5" id="r5{{ booking.id }}"><label for="r5{{ booking.id }}">★</label>
+                                                <input type="radio" name="rating" value="4" id="r4{{ booking.id }}"><label for="r4{{ booking.id }}">★</label>
+                                                <input type="radio" name="rating" value="3" id="r3{{ booking.id }}"><label for="r3{{ booking.id }}">★</label>
+                                                <input type="radio" name="rating" value="2" id="r2{{ booking.id }}"><label for="r2{{ booking.id }}">★</label>
+                                                <input type="radio" name="rating" value="1" id="r1{{ booking.id }}"><label for="r1{{ booking.id }}">★</label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-6">
+                                            <label class="block text-gray-700 mb-2 font-semibold">Your Feedback</label>
+                                            <textarea name="comment" rows="4" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 bg-gray-50" placeholder="Write your experience here..." required></textarea>
+                                        </div>
+                                        
+                                        <div class="flex gap-4">
+                                            <button type="submit" class="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-bold hover:shadow-lg transition transform hover:-translate-y-0.5">Submit</button>
+                                            <button type="button" onclick="document.getElementById('reviewModal{{ booking.id }}').classList.add('hidden')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition">Cancel</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            {% if booking.status == 'completed' and booking.payment_status == 'pending' %}
+    <a href="{{ url_for('user_pay_booking', booking_id=booking.id) }}" class="bg-green-500 text-white px-4 py-2 rounded-lg font-bold">💰 Pay Now</a>
+{% endif %}
+                        {% elif booking.review_rating %}
+                            <div class="mt-4 p-4 bg-green-50 rounded-xl border border-green-100">
+                                <p class="font-semibold text-gray-800 mb-2">You rated this service:</p>
+                                <div class="flex gap-1 mb-2 text-yellow-400 text-xl">
+                                    {% for i in range(booking.review_rating) %}⭐{% endfor %}
+                                </div>
+                                <p class="text-gray-700 italic">"{{ booking.review_comment }}"</p>
+                                <p class="text-xs text-gray-400 mt-2">Posted on {{ booking.review_date }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

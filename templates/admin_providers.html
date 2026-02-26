@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Providers - Admin - ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-gray-800 to-gray-900 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <a href="{{ url_for('admin_dashboard') }}" class="text-white hover:text-gray-300 font-semibold">
+                        ← Back to Dashboard
+                    </a>
+                    <h1 class="text-2xl font-bold text-white">👨‍🔧 Manage Providers</h1>
+                </div>
+                <a href="{{ url_for('logout') }}" class="px-5 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 font-semibold transition">
+                    🚪 Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 mt-4">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg {% if category == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Header with Filter -->
+        <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-4xl font-extrabold text-gray-800 mb-2">Service Providers</h2>
+                <p class="text-lg text-gray-600">Manage and moderate all service providers</p>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="flex gap-2 flex-wrap">
+                <a href="?filter=all" class="px-4 py-2 rounded-lg font-semibold {% if request.args.get('filter') == 'all' or not request.args.get('filter') %}bg-gray-800 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">All</a>
+                <a href="?filter=pending" class="px-4 py-2 rounded-lg font-semibold {% if request.args.get('filter') == 'pending' %}bg-yellow-500 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">⏳ Pending</a>
+                <a href="?filter=approved" class="px-4 py-2 rounded-lg font-semibold {% if request.args.get('filter') == 'approved' %}bg-green-500 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">✅ Approved</a>
+                <a href="?filter=banned" class="px-4 py-2 rounded-lg font-semibold {% if request.args.get('filter') == 'banned' %}bg-red-500 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">🚫 Banned</a>
+            </div>
+        </div>
+
+        {% if providers|length == 0 %}
+            <div class="text-center py-20 bg-white rounded-3xl shadow-xl">
+                <div class="text-8xl mb-6">😔</div>
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">No Providers Found</h3>
+            </div>
+        {% else %}
+            <div class="grid gap-6">
+                {% for provider in providers %}
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden {% if provider.is_banned %}border-l-4 border-red-500 bg-red-50{% elif provider.status == 'pending' %}border-l-4 border-yellow-500{% elif provider.status == 'approved' %}border-l-4 border-green-500{% endif %}">
+                        <div class="p-6">
+                            <div class="flex flex-col lg:flex-row gap-6">
+                                
+                                <!-- Left Side: Photos -->
+                                <div class="flex-shrink-0 space-y-6">
+                                    
+                                    <!-- Profile Photo -->
+                                    <div>
+                                        <h3 class="font-bold text-gray-700 mb-3 text-sm uppercase tracking-wide">📷 Profile Photo</h3>
+                                        {% if provider.photo_path %}
+                                            <img src="{{ url_for('uploaded_file', filename=provider.photo_path) }}" 
+                                                 class="modal-trigger w-40 h-40 rounded-full object-cover border-4 border-blue-200 shadow-lg hover:scale-105 transition-transform cursor-pointer"
+                                                 alt="{{ provider.name }}"
+                                                 data-image="{{ url_for('uploaded_file', filename=provider.photo_path) }}"
+                                                 data-caption="{{ provider.name }} - Profile Photo">
+                                        {% else %}
+                                            <div class="w-40 h-40 rounded-full bg-gray-200 flex items-center justify-center border-4 border-gray-300">
+                                                <span class="text-6xl">👤</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Aadhaar Document -->
+                                    <div>
+                                        <h3 class="font-bold text-gray-700 mb-3 text-sm uppercase tracking-wide">🪪 Aadhaar Document</h3>
+                                        {% if provider.aadhaar_path %}
+                                            <img src="{{ url_for('uploaded_file', filename=provider.aadhaar_path) }}" 
+                                                 class="modal-trigger w-full max-w-xs h-auto border-2 border-gray-300 rounded-lg shadow-md hover:shadow-xl transition-shadow cursor-pointer hover:border-blue-500"
+                                                 alt="Aadhaar Document"
+                                                 data-image="{{ url_for('uploaded_file', filename=provider.aadhaar_path) }}"
+                                                 data-caption="{{ provider.name }} - Aadhaar Document">
+                                            <p class="text-xs text-gray-500 mt-2 text-center">Click to view full size</p>
+                                            <a href="{{ url_for('uploaded_file', filename=provider.aadhaar_path) }}" 
+                                               download
+                                               class="mt-2 block text-center px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 text-sm font-semibold transition">
+                                                📥 Download
+                                            </a>
+                                        {% else %}
+                                            <div class="w-full max-w-xs h-32 bg-gray-100 border-2 border-gray-300 rounded-lg flex items-center justify-center">
+                                                <span class="text-gray-500 font-semibold">No Aadhaar Uploaded</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Middle: Provider Info -->
+                                <div class="flex-grow">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="text-2xl font-bold text-gray-800">{{ provider.name }}</h3>
+                                        
+                                        <!-- Status Badges -->
+                                        {% if provider.is_banned %}
+                                            <span class="px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold">🚫 BANNED</span>
+                                        {% endif %}
+                                        
+                                        {% if provider.status == 'pending' %}
+                                            <span class="px-3 py-1 bg-yellow-500 text-white rounded-full text-sm font-bold">⏳ Pending</span>
+                                        {% elif provider.status == 'approved' %}
+                                            <span class="px-3 py-1 bg-green-500 text-white rounded-full text-sm font-bold">✅ Approved</span>
+                                        {% elif provider.status == 'rejected' %}
+                                            <span class="px-3 py-1 bg-gray-500 text-white rounded-full text-sm font-bold">❌ Rejected</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="space-y-2 text-gray-700">
+                                        <p><strong>📧 Email:</strong> {{ provider.email }}</p>
+                                        <p><strong>📞 Phone:</strong> {{ provider.phone }}</p>
+                                        <p><strong>🛠️ Service Type:</strong> {{ provider.service_type }}</p>
+                                        <p><strong>💼 Experience:</strong> {{ provider.experience }} years</p>
+                                        <p><strong>📍 Address:</strong> {{ provider.address }}</p>
+                                        
+                                        {% if provider.status == 'approved' and provider.hourly_rate > 0 %}
+                                            <p class="text-blue-600 font-bold text-lg mt-3">
+                                                💰 Rates: ₹{{ provider.hourly_rate }}/hour | ₹{{ provider.daily_rate }}/day
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Right Side: Actions -->
+                                <div class="flex-shrink-0 lg:w-64 flex flex-col gap-3">
+                                    
+                                    {% if provider.status == 'pending' and not provider.is_banned %}
+                                        <!-- Approve Form -->
+                                        <form action="{{ url_for('admin_provider_action', provider_id=provider.id, action='approve') }}" method="POST" class="space-y-2 p-4 bg-green-50 rounded-lg border border-green-200">
+                                            <h4 class="font-bold text-green-800 mb-2">✅ Approve Provider</h4>
+                                            <input type="number" name="hourly_rate" placeholder="Hourly Rate (₹)" class="w-full px-3 py-2 border border-green-300 rounded-lg focus:outline-none focus:border-green-500" step="0.01" required>
+                                            <input type="number" name="daily_rate" placeholder="Daily Rate (₹)" class="w-full px-3 py-2 border border-green-300 rounded-lg focus:outline-none focus:border-green-500" step="0.01" required>
+                                            <button type="submit" class="w-full px-5 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 font-semibold transition">
+                                                ✅ Approve
+                                            </button>
+                                        </form>
+                                        
+                                        <!-- Reject Button -->
+                                        <form action="{{ url_for('admin_provider_action', provider_id=provider.id, action='reject') }}" method="POST" onsubmit="return confirm('Are you sure you want to REJECT this provider?');">
+                                            <button type="submit" class="w-full px-5 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 font-semibold transition">
+                                                ❌ Reject
+                                            </button>
+                                        </form>
+                                    
+                                    {% elif provider.status == 'approved' %}
+                                        <!-- Ban/Unban Buttons -->
+                                        {% if provider.is_banned %}
+                                            <form action="{{ url_for('admin_ban_provider', provider_id=provider.id, action='unban') }}" method="POST">
+                                                <button type="submit" class="w-full px-5 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 font-bold transition shadow-md">
+                                                    🔓 Unban Provider
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <form action="{{ url_for('admin_ban_provider', provider_id=provider.id, action='ban') }}" method="POST" onsubmit="return confirm('⚠️ Are you sure you want to BAN this provider?');">
+                                                <button type="submit" class="w-full px-5 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 font-bold transition shadow-md">
+                                                    🚫 Ban Provider
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        
+                                        <!-- Update Rates Form -->
+                                        <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                            <h4 class="font-bold text-blue-800 mb-2">💰 Update Rates</h4>
+                                            <form action="{{ url_for('admin_provider_action', provider_id=provider.id, action='approve') }}" method="POST" class="space-y-2">
+                                                <input type="number" name="hourly_rate" value="{{ provider.hourly_rate }}" class="w-full px-3 py-2 border border-blue-300 rounded-lg text-sm focus:outline-none focus:border-blue-500" step="0.01" placeholder="Hourly Rate (₹)" required>
+                                                <input type="number" name="daily_rate" value="{{ provider.daily_rate }}" class="w-full px-3 py-2 border border-blue-300 rounded-lg text-sm focus:outline-none focus:border-blue-500" step="0.01" placeholder="Daily Rate (₹)" required>
+                                                <button type="submit" class="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm font-semibold transition">
+                                                    💰 Update Rates
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                    <!-- ✅ CRITICAL: This closes the if/elif block -->
+                                    
+                                </div>
+                                <!-- End Actions Column -->
+                                
+                            </div>
+                            <!-- End Flex Row -->
+                        </div>
+                        <!-- End Card Padding -->
+                    </div>
+                    <!-- End Card -->
+                {% endfor %}
+                <!-- ✅ This closes the for loop -->
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div id="imageModal" class="hidden fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4">
+        <div class="relative max-w-6xl max-h-[90vh]">
+            <button onclick="closeImageModal()" class="absolute -top-12 right-0 text-white text-4xl font-bold hover:text-gray-300 transition">
+                &times;
+            </button>
+            <img id="modalImage" src="" alt="" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl">
+            <p id="modalCaption" class="text-white text-center mt-4 text-lg font-semibold"></p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-attach click handlers to modal triggers
+        document.addEventListener('DOMContentLoaded', function() {
+            const triggers = document.querySelectorAll('.modal-trigger');
+            
+            triggers.forEach(function(trigger) {
+                trigger.addEventListener('click', function() {
+                    const imageSrc = this.getAttribute('data-image');
+                    const caption = this.getAttribute('data-caption');
+                    openImageModal(imageSrc, caption);
+                });
+            });
+        });
+
+        function openImageModal(imageSrc, caption) {
+            if (!imageSrc) return;
+            
+            const modal = document.getElementById('imageModal');
+            const img = document.getElementById('modalImage');
+            const cap = document.getElementById('modalCaption');
+            
+            modal.classList.remove('hidden');
+            img.src = imageSrc;
+            cap.textContent = caption || 'Image Preview';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close on ESC key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeImageModal();
+            }
+        });
+        
+        // Close when clicking background
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ service_type }} - ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <!-- FIX THIS LINE ↓ -->
+                <a href="{{ url_for('user_dashboard') }}" class="text-blue-600 hover:text-blue-800 flex items-center gap-2 font-semibold transition">
+                    <span>←</span> Back to Home
+                </a>
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">🔧 ServiceHub</h1>
+                <div class="flex gap-3 items-center">
+                    <a href="{{ url_for('my_bookings') }}" class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 font-semibold transition">📋 My Bookings</a>
+                    <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 font-semibold transition">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-2">Available {{ service_type }}s</h2>
+            <p class="text-lg text-gray-600">Choose from {{ providers|length }} verified professionals</p>
+        </div>
+        
+        {% if providers|length == 0 %}
+            <div class="text-center py-20 bg-white rounded-3xl shadow-xl">
+                <div class="text-8xl mb-6">😔</div>
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">No Providers Available</h3>
+                <p class="text-gray-600 text-lg mb-8">Currently, there are no approved {{ service_type }}s.</p>
+                <a href="{{ url_for('user_dashboard') }}" class="text-blue-600 hover:text-blue-800 flex items-center gap-2 font-semibold transition">
+    ← Back to Home
+</a>
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for provider in providers %}
+                    <div class="bg-white rounded-2xl p-8 shadow-xl hover:shadow-2xl transition duration-300 border-2 border-gray-100 transform hover:-translate-y-1">
+                        
+                        <!-- Profile Section -->
+                        <div class="text-center mb-6">
+                            {% if provider.photo_path %}
+                                <img src="{{ url_for('uploaded_file', filename=provider.photo_path) }}" alt="{{ provider.name }}" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-blue-200 shadow-sm">
+                            {% else %}
+                                <div class="w-32 h-32 rounded-full mx-auto mb-4 bg-gray-200 flex items-center justify-center text-5xl border-4 border-gray-300">👨‍🔧</div>
+                            {% endif %}
+                            <h3 class="text-2xl font-bold text-gray-800">{{ provider.name }}</h3>
+                        </div>
+                        
+                        <!-- Details Section -->
+                        <div class="space-y-3 mb-6 text-gray-700">
+                            <div class="flex items-center gap-3">
+                                <span>📞</span> <span class="font-medium">{{ provider.phone }}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span>📍</span> <span>{{ provider.address }}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span>💼</span> <span>{{ provider.experience }} years exp</span>
+                            </div>
+                            
+                            <!-- Average Rating Display -->
+                            <div class="flex items-center gap-2 pt-3 border-t border-gray-100">
+                                <div class="flex text-yellow-400 text-lg">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= provider.avg_rating|int %}<span>★</span>{% else %}<span class="text-gray-300">★</span>{% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="text-gray-500 font-bold">{{ "%.1f"|format(provider.avg_rating) }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing -->
+                        <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-xl mb-6 border border-blue-100">
+                            <p class="text-blue-800 font-bold text-center text-lg">
+                                💰 ₹{{ provider.hourly_rate }}/hr • ₹{{ provider.daily_rate }}/day
+                            </p>
+                        </div>
+                        
+                        <!-- Booking Button -->
+                        <a href="{{ url_for('booking_form', provider_id=provider.id) }}" class="block w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-xl font-bold text-lg text-center hover:shadow-lg transform hover:-translate-y-1 transition duration-300">
+                            📅 Book Now
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
